@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Interview Room
 
-## Getting Started
+An adaptive mock-interview web app. A candidate takes a live interview that
+adapts its questions and difficulty to their answers, then receives an honest,
+scored report. Three surfaces: `/practice` (candidate runner), `/cohort`
+(institution dashboards), and `/screen` (recruiter review).
 
-First, run the development server:
+The app runs **fully in the browser by default** — a contract-faithful mock
+drives the interview and auth, so no backend and no configuration are required
+to get started.
+
+## Getting started
+
+### Prerequisites
+
+- **Node.js 20.9 or newer** (see `.nvmrc`; run `nvm use` if you use nvm).
+
+### Run it
 
 ```bash
+git clone https://github.com/sirohideepanshu/ai-mock-interview.git
+cd ai-mock-interview
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> Run every command from inside the folder that contains `package.json` (this
+> `ai-mock-interview` folder). Running from a parent folder is the most common
+> cause of "it doesn't work".
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Then open <http://localhost:3000>. You should see the landing page with the
+headline **"Practice the part that's actually hard — the follow-ups."**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> **Troubleshooting:** If you instead see the default Next.js starter page
+> ("Get started by editing…"), you are running from the wrong folder — `cd`
+> into the `ai-mock-interview` folder (the one with `package.json`) and run
+> `npm run dev` again.
 
-## Learn More
+## Configuration (optional)
 
-To learn more about Next.js, take a look at the following resources:
+No environment file is needed — every variable has a working default. To
+override one (for example, to point at a real backend), copy the example and
+edit it:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cp .env.example .env.local
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_USE_MOCK` | `true` | In-browser mock interview transport. Set `false` to use a real WebSocket. |
+| `NEXT_PUBLIC_WS_URL` | `ws://localhost:8080/ws/interview` | Interview server endpoint (used only when the mock is off). |
+| `NEXT_PUBLIC_USE_MOCK_AUTH` | `true` | In-memory mock auth. Set `false` only once a real provider exists. |
 
-## Deploy on Vercel
+`.env.local` is gitignored — never commit real secrets.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — start the dev server at <http://localhost:3000>.
+- `npm run build` — production build.
+- `npm run start` — serve the production build (run `build` first).
+- `npm run lint` — lint the project.
