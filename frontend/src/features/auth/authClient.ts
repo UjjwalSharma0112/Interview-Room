@@ -14,7 +14,10 @@ const API_BASE = "http://localhost:8080/api";
 const SESSION_KEY = "interview_room.session";
 
 export class AuthError extends Error {
-  constructor(public code: string, message: string) {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
     super(message);
     this.name = "AuthError";
   }
@@ -29,7 +32,11 @@ export interface AuthClient {
   getToken(): string | null;
 }
 
-function persistToken(token: string, email: string, fullName: string): AuthUser {
+function persistToken(
+  token: string,
+  email: string,
+  fullName: string,
+): AuthUser {
   const user = { id: email, email, fullName };
   if (typeof window !== "undefined") {
     localStorage.setItem(SESSION_KEY, JSON.stringify({ token, user }));
@@ -49,7 +56,8 @@ export const authClient: AuthClient = {
       }),
     });
     const data = await res.json();
-    if (!res.ok) throw new AuthError("signup_failed", data.message || "Signup failed");
+    if (!res.ok)
+      throw new AuthError("signup_failed", data.message || "Signup failed");
     return persistToken(data.token, input.email, input.fullName);
   },
 
@@ -60,8 +68,12 @@ export const authClient: AuthClient = {
       body: JSON.stringify({ email, password }),
     });
     const data = await res.json();
-    if (!res.ok) throw new AuthError("invalid_credentials", data.message || "Invalid credentials");
-    return persistToken(data.token, email, "User");
+    if (!res.ok)
+      throw new AuthError(
+        "invalid_credentials",
+        data.message || "Invalid credentials",
+      );
+    return persistToken(data.token, email, data.name);
   },
 
   async signInWithGoogle() {

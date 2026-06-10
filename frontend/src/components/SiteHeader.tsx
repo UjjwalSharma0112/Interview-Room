@@ -47,7 +47,9 @@ export default function SiteHeader({ active }: { active?: string }) {
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
                     className={`rounded-pill px-3 py-1.5 text-sm transition-colors ${
-                      isActive ? "bg-accent-soft text-accent" : "text-muted hover:text-fg"
+                      isActive
+                        ? "bg-accent-soft text-accent"
+                        : "text-muted hover:text-fg"
                     }`}
                   >
                     {item.label}
@@ -66,13 +68,17 @@ export default function SiteHeader({ active }: { active?: string }) {
           className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-fg hover:text-fg"
           aria-label="Toggle theme"
         >
-          {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {resolvedTheme === "dark" ? (
+            <Sun className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4" />
+          )}
         </button>
 
         {status === "authenticated" && user ? (
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-muted sm:inline">
-              {user.fullName || user.email}
+              {user.fullName}
             </span>
             <button
               type="button"

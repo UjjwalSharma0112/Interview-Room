@@ -20,7 +20,7 @@ export const signupUser = async (
     password: hashPassword,
   });
   const token = generateToken(user.id);
-  return { token };
+  return { token, name };
 };
 
 export const signinUser = async (email: string, password: string) => {
@@ -32,5 +32,5 @@ export const signinUser = async (email: string, password: string) => {
 
   if (!isMatch) throw new Error("Invalid credentials");
   const token = generateToken(user.id);
-  return { token };
+  return { token, name: user.name };
 };

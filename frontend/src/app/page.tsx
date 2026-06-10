@@ -52,18 +52,48 @@ function Reveal({
 // --- content ---------------------------------------------------------------
 
 const EXCHANGE = [
-  { role: "interviewer", text: "Tell me about a project you&apos;re proud of.", followUp: false },
-  { role: "candidate", text: "I built the payments dashboard. It was a big project and it went really well." },
-  { role: "interviewer", text: "Define “went really well.” What did you actually measure?", followUp: true },
+  {
+    role: "interviewer",
+    text: "Tell me about a project you&apos;re proud of.",
+    followUp: false,
+  },
+  {
+    role: "candidate",
+    text: "I built the payments dashboard. It was a big project and it went really well.",
+  },
+  {
+    role: "interviewer",
+    text: "Define “went really well.” What did you actually measure?",
+    followUp: true,
+  },
   { role: "candidate", text: "Users liked it. Engagement was up." },
-  { role: "interviewer", text: "Up by how much, against what baseline?", followUp: true },
-  { role: "candidate", text: "I… don&apos;t have the exact number on hand." },
+  {
+    role: "interviewer",
+    text: "Up by how much, against what baseline?",
+    followUp: true,
+  },
+  { role: "candidate", text: "I… don't have the exact number on hand." },
 ] as const;
 
 const BEATS = [
-  { n: "01", title: "Ask", icon: MessageSquare, desc: "A focused interviewer opens with a real question for your target role." },
-  { n: "02", title: "Probe", icon: CornerDownRight, desc: "It follows up on vague answers — pushing for specifics, numbers, and trade-offs." },
-  { n: "03", title: "Honest report", icon: FileText, desc: "You leave with scored competencies and a clear read on where you cracked." },
+  {
+    n: "01",
+    title: "Ask",
+    icon: MessageSquare,
+    desc: "A focused interviewer opens with a real question for your target role.",
+  },
+  {
+    n: "02",
+    title: "Probe",
+    icon: CornerDownRight,
+    desc: "It follows up on vague answers — pushing for specifics, numbers, and trade-offs.",
+  },
+  {
+    n: "03",
+    title: "Honest report",
+    icon: FileText,
+    desc: "You leave with scored competencies and a clear read on where you cracked.",
+  },
 ];
 
 const COMPETENCIES = [
@@ -123,7 +153,13 @@ function Hero() {
         One focused interviewer asks, listens, and pushes on what you say — then
         hands you an honest report on where you held up and where you cracked.
       </motion.p>
-      <motion.div custom={3} variants={rise} initial="hidden" animate="show" className="mt-9">
+      <motion.div
+        custom={3}
+        variants={rise}
+        initial="hidden"
+        animate="show"
+        className="mt-9"
+      >
         <Link
           href="/practice"
           className="inline-flex items-center gap-2 rounded-pill bg-accent px-6 py-3 font-medium text-accent-contrast transition-transform hover:-translate-y-0.5"
@@ -156,7 +192,7 @@ function Transcript() {
       <div className="mx-auto w-full max-w-5xl px-6 py-20 sm:py-28">
         <SectionHeading
           kicker="Product, in action"
-          title="It doesn&apos;t take your first answer at face value."
+          title="It doesn't take your first answer at face value."
         />
         <Reveal delay={0.05} className="mt-10 max-w-2xl">
           <ol className="space-y-7">
@@ -184,14 +220,16 @@ function Transcript() {
                   <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-faint">
                     Candidate
                   </p>
-                  <p className="mt-1.5 leading-relaxed text-muted">“{turn.text}”</p>
+                  <p className="mt-1.5 leading-relaxed text-muted">
+                    “{turn.text}”
+                  </p>
                 </li>
               ),
             )}
           </ol>
           <p className="mt-8 max-w-xl text-sm leading-relaxed text-faint">
-            Three questions in, the gap is obvious — and that&apos;s the point. The
-            interview finds the soft spots a single question never would.
+            Three questions in, the gap is obvious — and that&apos;s the point.
+            The interview finds the soft spots a single question never would.
           </p>
         </Reveal>
       </div>
@@ -203,7 +241,10 @@ function HowItWorks() {
   return (
     <section className="bg-surface">
       <div className="mx-auto w-full max-w-5xl px-6 py-20 sm:py-28">
-        <SectionHeading kicker="How it works" title="Ask. Probe. Then tell you the truth." />
+        <SectionHeading
+          kicker="How it works"
+          title="Ask. Probe. Then tell you the truth."
+        />
         <div className="mt-12 grid gap-10 sm:grid-cols-3 sm:gap-8">
           {BEATS.map((beat, i) => (
             <Reveal key={beat.n} delay={i * 0.1}>
@@ -254,7 +295,9 @@ function ReportPreview() {
               <ul className="space-y-3.5">
                 {COMPETENCIES.map((c) => (
                   <li key={c.name} className="flex items-center gap-4">
-                    <span className="w-44 shrink-0 text-sm text-muted">{c.name}</span>
+                    <span className="w-44 shrink-0 text-sm text-muted">
+                      {c.name}
+                    </span>
                     <span className="h-2 flex-1 overflow-hidden rounded-pill bg-line">
                       <span
                         className="block h-full rounded-pill bg-accent"
@@ -273,12 +316,18 @@ function ReportPreview() {
                 <Highlight
                   tone="positive"
                   title="Held up"
-                  items={["Owned the project end to end", "Reasoned about trade-offs"]}
+                  items={[
+                    "Owned the project end to end",
+                    "Reasoned about trade-offs",
+                  ]}
                 />
                 <Highlight
                   tone="warn"
                   title="Cracked under follow-ups"
-                  items={["No measured baseline", "Vague on personal contribution"]}
+                  items={[
+                    "No measured baseline",
+                    "Vague on personal contribution",
+                  ]}
                 />
               </div>
             </div>
@@ -302,7 +351,11 @@ function Highlight({
   return (
     <div>
       <h4 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-        <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden />
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{ background: color }}
+          aria-hidden
+        />
         {title}
       </h4>
       <ul className="mt-2.5 space-y-1.5">
