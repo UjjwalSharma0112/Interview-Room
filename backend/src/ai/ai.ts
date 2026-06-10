@@ -8,12 +8,10 @@ interface AICall {
   json: boolean;
 }
 
-const genAI = new GoogleGenerativeAI(
-  process.env.GEMINI_API_KEY!,
-);
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API!);
 
 const model = genAI.getGenerativeModel({
-  model: "gemini-3.1-flash-lite",
+  model: "gemini-2.5-flash",
 });
 
 export async function callAI(call: AICall): Promise<AIResponse> {

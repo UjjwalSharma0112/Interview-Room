@@ -1,20 +1,14 @@
 "use client";
 
-// /signup — account-type-first registration. The chosen type reveals the
-// relevant fields and drives where the new account lands after sign-up.
+// /signup — candidate registration.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/AuthProvider";
-import {
-  AuthError,
-  surfaceForAccountType,
-  type AccountType,
-} from "@/features/auth/authClient";
+import { AuthError } from "@/features/auth/authClient";
 import AuthShell from "@/features/auth/components/AuthShell";
 import Field from "@/features/auth/components/Field";
 import PasswordField from "@/features/auth/components/PasswordField";
-import AccountTypePicker from "@/features/auth/components/AccountTypePicker";
 import GoogleButton from "@/features/auth/components/GoogleButton";
 
 function isEmail(value: string): boolean {
@@ -26,8 +20,6 @@ interface Errors {
   email?: string;
   password?: string;
   confirm?: string;
-  organizationName?: string;
-  title?: string;
   terms?: string;
 }
 
@@ -35,13 +27,10 @@ export default function SignupPage() {
   const router = useRouter();
   const { status, user, signUp, signInWithGoogle } = useAuth();
 
-  const [accountType, setAccountType] = useState<AccountType>("candidate");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [organizationName, setOrganizationName] = useState("");
-  const [title, setTitle] = useState("");
   const [terms, setTerms] = useState(false);
 
   const [errors, setErrors] = useState<Errors>({});
@@ -49,12 +38,9 @@ export default function SignupPage() {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  const needsOrg = accountType === "institution" || accountType === "recruiter";
-  const orgLabel = accountType === "institution" ? "Institution name" : "Company name";
-
   useEffect(() => {
     if (status === "authenticated" && user) {
-      router.replace(surfaceForAccountType(user.accountType));
+      router.replace("/practice");
     }
   }, [status, user, router]);
 
@@ -64,10 +50,6 @@ export default function SignupPage() {
     if (!isEmail(email)) next.email = "Enter a valid email address.";
     if (password.length < 8) next.password = "Use at least 8 characters.";
     if (confirm !== password) next.confirm = "Passwords don't match.";
-    if (needsOrg && !organizationName.trim()) {
-      next.organizationName = `Enter your ${orgLabel.toLowerCase()}.`;
-    }
-    if (needsOrg && !title.trim()) next.title = "Enter your role or title.";
     if (!terms) next.terms = "Please accept the terms to continue.";
     return next;
   }
@@ -85,11 +67,8 @@ export default function SignupPage() {
         email,
         password,
         fullName,
-        accountType,
-        organizationName: needsOrg ? organizationName : undefined,
-        title: needsOrg ? title : undefined,
       });
-      // The effect above redirects by account type on success.
+      // The effect above redirects to /practice on success.
     } catch (err) {
       setFormError(
         err instanceof AuthError ? err.message : "Something went wrong. Try again.",
@@ -124,8 +103,6 @@ export default function SignupPage() {
       }
     >
       <form onSubmit={onSubmit} noValidate className="space-y-6">
-        <AccountTypePicker value={accountType} onChange={setAccountType} />
-
         <Field
           id="fullName"
           label="Full name"
@@ -135,29 +112,6 @@ export default function SignupPage() {
           error={errors.fullName}
           placeholder="Your name"
         />
-
-        {needsOrg && (
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field
-              id="organizationName"
-              label={orgLabel}
-              autoComplete="organization"
-              value={organizationName}
-              onChange={setOrganizationName}
-              error={errors.organizationName}
-              placeholder={orgLabel}
-            />
-            <Field
-              id="title"
-              label="Your role / title"
-              autoComplete="organization-title"
-              value={title}
-              onChange={setTitle}
-              error={errors.title}
-              placeholder="e.g. Placement Lead"
-            />
-          </div>
-        )}
 
         <Field
           id="email"

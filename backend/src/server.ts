@@ -1,7 +1,6 @@
+import "dotenv/config";
 import app from "./app";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-dotenv.config();
 
 async function start() {
   try {

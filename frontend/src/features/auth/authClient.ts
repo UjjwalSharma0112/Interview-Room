@@ -1,17 +1,13 @@
-export type AccountType = "candidate" | "institution" | "recruiter";
-
 export interface AuthUser {
   id: string;
   email: string;
   fullName: string;
-  accountType: AccountType;
 }
 
 export interface SignUpInput {
   email: string;
   password: string;
   fullName: string;
-  accountType: AccountType;
 }
 
 const API_BASE = "http://localhost:8080/api";
@@ -33,9 +29,11 @@ export interface AuthClient {
   getToken(): string | null;
 }
 
-function persistToken(token: string, email: string, fullName: string, accountType: AccountType): AuthUser {
-  const user = { id: email, email, fullName, accountType };
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ token, user }));
+function persistToken(token: string, email: string, fullName: string): AuthUser {
+  const user = { id: email, email, fullName };
+  if (typeof window !== "undefined") {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token, user }));
+  }
   return user;
 }
 
@@ -52,7 +50,7 @@ export const authClient: AuthClient = {
     });
     const data = await res.json();
     if (!res.ok) throw new AuthError("signup_failed", data.message || "Signup failed");
-    return persistToken(data.token, input.email, input.fullName, input.accountType);
+    return persistToken(data.token, input.email, input.fullName);
   },
 
   async signIn(email, password) {
@@ -63,9 +61,7 @@ export const authClient: AuthClient = {
     });
     const data = await res.json();
     if (!res.ok) throw new AuthError("invalid_credentials", data.message || "Invalid credentials");
-    // Note: Backend signin doesn't return fullName or accountType in the success response example, 
-    // but a real app would need it. For now, I'll use placeholders or just what I have.
-    return persistToken(data.token, email, "User", "candidate");
+    return persistToken(data.token, email, "User");
   },
 
   async signInWithGoogle() {
@@ -73,15 +69,19 @@ export const authClient: AuthClient = {
   },
 
   async signOut() {
-    localStorage.removeItem(SESSION_KEY);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(SESSION_KEY);
+    }
   },
 
   async getCurrentUser() {
+    if (typeof window === "undefined") return null;
     const raw = localStorage.getItem(SESSION_KEY);
     return raw ? JSON.parse(raw).user : null;
   },
 
   getToken() {
+    if (typeof window === "undefined") return null;
     const raw = localStorage.getItem(SESSION_KEY);
     return raw ? JSON.parse(raw).token : null;
   },
@@ -89,8 +89,4 @@ export const authClient: AuthClient = {
 
 export function getAuthClient() {
   return authClient;
-}
-
-export function surfaceForAccountType(type: AccountType): string {
-  return type === "candidate" ? "/practice" : type === "institution" ? "/cohort" : "/screen";
 }

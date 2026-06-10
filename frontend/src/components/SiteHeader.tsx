@@ -13,8 +13,6 @@ import { useTheme } from "@/features/theme/ThemeProvider";
 const NAV = [
   { href: "/practice", label: "Practice" },
   { href: "/history", label: "History" },
-  { href: "/cohort", label: "Cohort" },
-  { href: "/screen", label: "Screen" },
 ];
 
 export default function SiteHeader({ active }: { active?: string }) {

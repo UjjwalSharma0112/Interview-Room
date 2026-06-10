@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { AuthError, surfaceForAccountType } from "@/features/auth/authClient";
+import { AuthError } from "@/features/auth/authClient";
 import AuthShell from "@/features/auth/components/AuthShell";
 import Field from "@/features/auth/components/Field";
 import PasswordField from "@/features/auth/components/PasswordField";
@@ -30,7 +30,7 @@ export default function LoginPage() {
   // Already signed in (or just became signed in) → go to the right surface.
   useEffect(() => {
     if (status === "authenticated" && user) {
-      router.replace(surfaceForAccountType(user.accountType));
+      router.replace("/practice");
     }
   }, [status, user, router]);
 

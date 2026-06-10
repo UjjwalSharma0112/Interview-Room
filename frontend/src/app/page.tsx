@@ -7,9 +7,6 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Mic,
-  GraduationCap,
-  Users,
   ArrowRight,
   MessageSquare,
   CornerDownRight,
@@ -77,12 +74,6 @@ const COMPETENCIES = [
   { name: "Resilience under probing", score: 2.6 },
 ];
 
-const AUDIENCES = [
-  { href: "/practice", title: "Candidates", line: "Rehearse under real pressure and fix the answers that fall apart.", icon: Mic },
-  { href: "/cohort", title: "Institutions", line: "See a whole cohort&apos;s readiness and who still needs another rep.", icon: GraduationCap },
-  { href: "/screen", title: "Recruiters", line: "Read honest, annotated reports instead of guessing from a resume.", icon: Users },
-];
-
 // --- page ------------------------------------------------------------------
 
 export default function Home() {
@@ -94,7 +85,6 @@ export default function Home() {
         <Transcript />
         <HowItWorks />
         <ReportPreview />
-        <Audiences />
         <ClosingCta />
       </main>
       <SiteFooter />
@@ -326,39 +316,6 @@ function Highlight({
   );
 }
 
-function Audiences() {
-  return (
-    <section className="bg-surface">
-      <div className="mx-auto w-full max-w-5xl px-6 py-20 sm:py-28">
-        <SectionHeading
-          kicker="Who it&apos;s for"
-          title="One engine, three rooms."
-        />
-        <div className="mt-12 grid gap-px sm:grid-cols-3">
-          {AUDIENCES.map((a, i) => (
-            <Reveal key={a.href} delay={i * 0.1}>
-              <Link
-                href={a.href}
-                className="group flex h-full flex-col gap-3 rounded-card p-6 transition-colors hover:bg-raised"
-              >
-                <a.icon className="h-6 w-6 text-accent" aria-hidden />
-                <span className="font-display text-xl font-medium text-fg">
-                  {a.title}
-                </span>
-                <span className="text-sm leading-relaxed text-muted">{a.line}</span>
-                <span className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-faint transition-colors group-hover:text-accent">
-                  Open
-                  <ArrowRight className="h-3 w-3" aria-hidden />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function ClosingCta() {
   return (
     <section className="border-t border-line">
@@ -409,8 +366,7 @@ function SiteFooter() {
           heading="Surfaces"
           links={[
             { href: "/practice", label: "Practice" },
-            { href: "/cohort", label: "Cohort" },
-            { href: "/screen", label: "Screen" },
+            { href: "/history", label: "History" },
           ]}
         />
         <FooterCol

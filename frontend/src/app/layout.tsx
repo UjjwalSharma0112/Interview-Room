@@ -27,7 +27,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "AI Mock Interview",
   description:
-    "An adaptive mock-interview room. Practice, get probed on your answers, and read an honest report — candidate, cohort, and recruiter surfaces.",
+    "An adaptive mock-interview room. Practice, get probed on your answers, and read an honest report.",
 };
 
 export default function RootLayout({
