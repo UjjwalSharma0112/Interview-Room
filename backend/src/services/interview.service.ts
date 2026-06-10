@@ -111,21 +111,24 @@ export class InterviewStateMachine {
       state.followUpCount < CONFIG.MAX_FOLLOW_UPS_PER_QUESTION &&
       evaluation.score <= CONFIG.FOLLOW_UP_SCORE_THRESHOLD;
 
+    let response: AnswerResponse;
     if (shouldFollowUp) {
       state.phase = "FOLLOW_UP_QUESTION";
       state.followUpCount += 1;
       await this.saveSession(state);
 
-      return {
+      response = {
         type: "follow_up",
         question: evaluation.followUpQuestion!,
         questionNumber: state.currentQuestionIndex + 1,
         totalQuestions: CONFIG.TOTAL_QUESTIONS,
         isFinal: false,
       };
+    } else {
+      response = await this.advance(state);
     }
 
-    return this.advance(state);
+    return response;
   }
 
   // ── /feedback ──────────────────────────────────────────────────────────────
@@ -215,6 +218,10 @@ export class InterviewStateMachine {
     };
   }
 
+  async getSessionState(sessionId: string): Promise<SessionState> {
+    return this.loadSession(sessionId);
+  }
+
   private async loadSession(sessionId: string): Promise<SessionState> {
     const state = await this.store.get(sessionId);
     if (!state) throw new InterviewError("Session not found", 404);
@@ -261,6 +268,13 @@ export class InterviewStateMachine {
         },
       },
     );
+  }
+
+  async generateSpeechStream(
+    text: string,
+    onChunk: (chunk: Buffer) => void,
+  ): Promise<void> {
+    return this.ai.generateSpeechStream(text, onChunk);
   }
 
   private assertPhase(

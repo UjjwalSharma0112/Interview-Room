@@ -1,6 +1,6 @@
 import type { AIProvider } from "../types/index";
 import type { AnswerEvaluation, QuestionRecord } from "../types/index";
-import { callAI } from "./ai";
+import { callAI, generateSpeech, generateSpeechStream } from "./ai";
 import {
   buildAnswerEvaluationPrompt,
   buildIntroPrompt,
@@ -59,5 +59,13 @@ export class InterviewAI implements AIProvider {
       strengths: string[];
       improvements: string[];
     };
+  }
+
+  async generateSpeech(text: string): Promise<string> {
+    return generateSpeech(text);
+  }
+
+  async generateSpeechStream(text: string, onChunk: (chunk: Buffer) => void): Promise<void> {
+    return generateSpeechStream(text, onChunk);
   }
 }

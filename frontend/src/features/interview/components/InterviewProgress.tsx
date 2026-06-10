@@ -43,7 +43,7 @@ export default function InterviewProgress({
         onClick={onEnd}
         className="font-mono text-[11px] uppercase tracking-[0.16em] text-faint underline-offset-4 hover:text-fg hover:underline"
       >
-        End
+        Leave room
       </button>
     </div>
   );

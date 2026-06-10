@@ -29,6 +29,8 @@ export interface AIProvider {
     interviewContext: string,
     history: QuestionRecord[],
   ): Promise<{ summary: string; strengths: string[]; improvements: string[] }>;
+  generateSpeech(text: string): Promise<string>;
+  generateSpeechStream(text: string, onChunk: (chunk: Buffer) => void): Promise<void>;
 }
 // ─── State Machine States ────────────────────────────────────────────────────
 
@@ -91,6 +93,7 @@ export interface StartResponse {
   question: string;
   questionNumber: number;
   totalQuestions: number;
+  audio?: string;
 }
 
 export interface AnswerRequest {
@@ -104,6 +107,7 @@ export interface AnswerResponse {
   questionNumber: number | null;
   totalQuestions: number;
   isFinal: boolean;
+  audio?: string;
 }
 
 export interface FeedbackResponse {

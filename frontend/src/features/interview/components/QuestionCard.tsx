@@ -10,6 +10,7 @@ interface QuestionCardProps {
   question: string;
   index: number;
   isFollowUp: boolean;
+  isSpeaking?: boolean;
 }
 
 export default function QuestionCard({
@@ -17,6 +18,7 @@ export default function QuestionCard({
   question,
   index,
   isFollowUp,
+  isSpeaking = false,
 }: QuestionCardProps) {
   return (
     <motion.div
@@ -24,12 +26,33 @@ export default function QuestionCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] as const }}
-      className="relative"
+      className={`relative rounded-card border p-6 sm:p-8 bg-surface/40 backdrop-blur transition-all duration-300 ${
+        isSpeaking ? "ai-speaking-card ring-2 ring-accent/5" : "border-line shadow-soft"
+      }`}
     >
-      <div className="mb-5 flex items-center gap-3">
-        <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
-          {isFollowUp ? "Follow-up" : `Question ${String(index).padStart(2, "0")}`}
-        </span>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          {isSpeaking && (
+            <span className="flex items-end gap-0.5 h-3.5 w-4 pb-0.5" aria-hidden>
+              {[0.1, 0.35, 0.2].map((delay, i) => (
+                <motion.span
+                  key={i}
+                  className="w-0.5 rounded-full bg-accent"
+                  animate={{ height: ["20%", "100%", "20%"] }}
+                  transition={{
+                    duration: 0.8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay,
+                  }}
+                />
+              ))}
+            </span>
+          )}
+          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-accent">
+            {isFollowUp ? "Follow-up" : `Question ${String(index).padStart(2, "0")}`}
+          </span>
+        </div>
         <span className="h-px flex-1 bg-line" aria-hidden />
       </div>
 

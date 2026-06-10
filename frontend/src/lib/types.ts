@@ -38,6 +38,7 @@ export interface StartResponse {
   question: string;
   questionNumber: number;
   totalQuestions: number;
+  audio?: string;
 }
 
 export interface AnswerRequest {
@@ -51,6 +52,7 @@ export interface AnswerResponse {
   questionNumber: number | null;
   totalQuestions: number;
   isFinal: boolean;
+  audio?: string;
 }
 
 export interface FeedbackResponse {
@@ -83,3 +85,39 @@ export type ServerMessage =
   | { type: "feedback"; report: FeedbackResponse }
   | { type: "session_ended" }
   | { type: "error"; message: string };
+
+export interface SessionState {
+  sessionId: string;
+  topic: string;
+  difficulty: Difficulty;
+  interviewContext: string;
+  phase: "ASK_QUESTION" | "FOLLOW_UP_QUESTION" | "END";
+  questions: string[];
+  currentQuestionIndex: number;
+  followUpCount: number;
+  history: QuestionRecord[];
+  currentRecord: QuestionRecord | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface QuestionRecord {
+  questionIndex: number;
+  question: string;
+  answer: string;
+  followUps: FollowUpRecord[];
+  evaluation: AnswerEvaluation | null;
+}
+
+export interface FollowUpRecord {
+  question: string;
+  answer: string;
+}
+
+export interface AnswerEvaluation {
+  score: number;
+  strengths: string[];
+  gaps: string[];
+  needsFollowUp: boolean;
+  followUpQuestion: string | null;
+}

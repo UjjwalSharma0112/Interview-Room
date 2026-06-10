@@ -50,3 +50,50 @@ export const feedback = async (
     });
   }
 };
+
+export const getSession = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const sessionId = req.query.sessionId as string;
+    if (!sessionId) {
+      res.status(400).json({ error: "sessionId query parameter is required" });
+      return;
+    }
+
+    const state = await machine.getSessionState(sessionId);
+    res.json(state);
+  } catch (err: any) {
+    const status = (err && typeof err === "object" && "statusCode" in err) ? err.statusCode : 500;
+    res.status(status).json({
+      error: err instanceof Error ? err.message : "Unknown error",
+    });
+  }
+};
+
+export const speech = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { text } = req.body;
+    if (!text) {
+      res.status(400).json({ error: "text is required" });
+      return;
+    }
+
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader("Transfer-Encoding", "chunked");
+
+    await machine.generateSpeechStream(text, (chunk) => {
+      res.write(chunk);
+    });
+
+    res.end();
+  } catch (err) {
+    console.error("Speech stream error:", err);
+    if (!res.headersSent) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : "Unknown error during streaming",
+      });
+    } else {
+      res.end();
+    }
+  }
+};
+

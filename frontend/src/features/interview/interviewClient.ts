@@ -1,5 +1,5 @@
 import { getAuthClient } from "../auth/authClient";
-import type { StartResponse, AnswerResponse, FeedbackResponse, SessionConfig, InterviewHistoryItem } from "@/lib/types";
+import type { StartResponse, AnswerResponse, FeedbackResponse, SessionConfig, InterviewHistoryItem, SessionState } from "@/lib/types";
 
 const API_BASE = "http://localhost:8080/api";
 
@@ -37,7 +37,31 @@ export const interviewClient = {
     return request<FeedbackResponse>(`/interview/feedback?sessionId=${sessionId}`);
   },
 
+  async getSession(sessionId: string): Promise<SessionState> {
+    return request<SessionState>(`/interview/session?sessionId=${sessionId}`);
+  },
+
   async getHistory(): Promise<InterviewHistoryItem[]> {
     return request<InterviewHistoryItem[]>("/user/history");
+  },
+
+  async getSpeechStream(text: string): Promise<ReadableStream<Uint8Array>> {
+    const token = getAuthClient().getToken();
+    const res = await fetch(`${API_BASE}/interview/speech`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.message || data.error || "Failed to fetch speech stream");
+    }
+    if (!res.body) {
+      throw new Error("No response body received from speech stream endpoint");
+    }
+    return res.body;
   },
 };
