@@ -26,7 +26,34 @@ export default function InterviewRunner() {
   const [isThinking, setIsThinking] = useState(false);
   const [transcript, setTranscript] = useState<Turn[]>([]);
   const [report, setReport] = useState<FeedbackResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: "error" | "success" } | null>(null);
+
+  function showToast(message: string, type: "error" | "success" = "error") {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast((current) => current?.message === message ? null : current);
+    }, 4000);
+  }
+
+  function getCleanErrorMessage(err: unknown): string {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("500") || msg.toLowerCase().includes("internal server error")) {
+      return "Error (500): The server encountered an error.";
+    }
+    if (msg.includes("401") || msg.toLowerCase().includes("unauthorized") || msg.toLowerCase().includes("auth")) {
+      return "Error (401): Session is unauthorized.";
+    }
+    if (msg.includes("404") || msg.toLowerCase().includes("not found")) {
+      return "Error (404): Session not found.";
+    }
+    if (msg.toLowerCase().includes("api key") || msg.toLowerCase().includes("generative") || msg.toLowerCase().includes("google")) {
+      return "Error (500): The AI service failed to respond.";
+    }
+    if (msg.toLowerCase().includes("fetch")) {
+      return "Error: Failed to connect to server.";
+    }
+    return `Error: ${msg}`;
+  }
   
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [isStarting, setIsStarting] = useState(() => {
@@ -260,7 +287,7 @@ export default function InterviewRunner() {
 
   async function handleStart(config: SessionConfig) {
     setIsStarting(true);
-    setError(null);
+    setToast(null);
     try {
       const res = await interviewClient.start(config);
       setSessionId(res.sessionId);
@@ -281,7 +308,7 @@ export default function InterviewRunner() {
         setIsStarting(false);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An unknown error occurred");
+      showToast(getCleanErrorMessage(err));
       setIsStarting(false);
     }
   }
@@ -324,7 +351,7 @@ export default function InterviewRunner() {
         }
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An unknown error occurred");
+      showToast(getCleanErrorMessage(err));
       setIsThinking(false);
     }
   }
@@ -400,7 +427,7 @@ export default function InterviewRunner() {
           setCurrentQuestion(null);
           setTranscript([]);
           setReport(null);
-          setError(null);
+          setToast(null);
         }}
       />
 
@@ -441,11 +468,27 @@ export default function InterviewRunner() {
 
       <LiveTranscript turns={transcript} />
 
-      {error && (
-        <p role="alert" className="font-mono text-xs text-warn text-center">
-          {error}
-        </p>
-      )}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 rounded-card border border-warn bg-surface/85 backdrop-blur px-4 py-3 shadow-lift font-mono text-xs text-warn"
+            role="alert"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-warn animate-pulse" />
+            <span>{toast.message}</span>
+            <button 
+              onClick={() => setToast(null)} 
+              className="ml-2 hover:text-fg text-faint cursor-pointer font-bold text-sm"
+              aria-label="Close error message"
+            >
+              ×
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

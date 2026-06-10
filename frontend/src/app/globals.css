@@ -124,11 +124,6 @@
       color-mix(in oklab, var(--accent) 8%, transparent),
       transparent 60%
     ),
-    radial-gradient(
-      120% 90% at 50% 120%,
-      color-mix(in oklab, #1a1a16 75%, transparent),
-      transparent 62%
-    ),
     var(--bg);
 }
 
