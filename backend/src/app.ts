@@ -7,7 +7,7 @@ import { authMiddleware } from "./middleware/auth.middleware";
 const app = express();
 
 app.use(express.json());
-app.use(cors({ origin: 'http://localhost:3000' }));
+app.use(cors({ origin: process.env.FRONTEND_URL! }));
 app.use("/api/auth", authRoutes);
 app.use("/api/user", authMiddleware, userRouter);
 app.use("/api/interview", authMiddleware, interviewRouter);
