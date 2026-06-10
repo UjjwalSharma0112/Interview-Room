@@ -1,0 +1,43 @@
+import { getAuthClient } from "../auth/authClient";
+import type { StartResponse, AnswerResponse, FeedbackResponse, SessionConfig, InterviewHistoryItem } from "@/lib/types";
+
+const API_BASE = "http://localhost:8080/api";
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getAuthClient().getToken();
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      ...options.headers,
+    },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || "API request failed");
+  return data;
+}
+
+export const interviewClient = {
+  async start(config: SessionConfig): Promise<StartResponse> {
+    return request<StartResponse>("/interview/start", {
+      method: "POST",
+      body: JSON.stringify(config),
+    });
+  },
+
+  async answer(sessionId: string, answer: string): Promise<AnswerResponse> {
+    return request<AnswerResponse>("/interview/answer", {
+      method: "POST",
+      body: JSON.stringify({ sessionId, answer }),
+    });
+  },
+
+  async getFeedback(sessionId: string): Promise<FeedbackResponse> {
+    return request<FeedbackResponse>(`/interview/feedback?sessionId=${sessionId}`);
+  },
+
+  async getHistory(): Promise<InterviewHistoryItem[]> {
+    return request<InterviewHistoryItem[]>("/user/history");
+  },
+};

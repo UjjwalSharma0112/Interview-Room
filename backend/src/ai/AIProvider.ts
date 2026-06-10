@@ -1,0 +1,63 @@
+import type { AIProvider } from "../types/index";
+import type { AnswerEvaluation, QuestionRecord } from "../types/index";
+import { callAI } from "./ai";
+import {
+  buildAnswerEvaluationPrompt,
+  buildIntroPrompt,
+  buildQuestionsPrompt,
+  buildReportPrompt,
+} from "./prompts";
+
+export class InterviewAI implements AIProvider {
+  async generateIntro(
+    topic: string,
+    difficulty: string,
+    interviewContext: string,
+  ): Promise<string> {
+    return callAI(buildIntroPrompt(topic, difficulty, interviewContext, 5));
+  }
+
+  async generateQuestions(
+    topic: string,
+    difficulty: string,
+    interviewContext: string,
+    count: number,
+  ): Promise<string[]> {
+    const raw = await callAI(
+      buildQuestionsPrompt(topic, difficulty, interviewContext, count),
+    );
+    return JSON.parse(raw) as string[];
+  }
+
+  async evaluateAnswer(
+    question: string,
+    answer: string,
+    followUps: Array<{ question: string; answer: string }>,
+    topic: string,
+    interviewContext: string,
+  ): Promise<AnswerEvaluation> {
+    const raw = await callAI(
+      buildAnswerEvaluationPrompt(
+        question,
+        answer,
+        followUps,
+        topic,
+        interviewContext,
+      ),
+    );
+    return JSON.parse(raw) as AnswerEvaluation;
+  }
+
+  async generateReport(
+    topic: string,
+    interviewContext: string,
+    history: QuestionRecord[],
+  ): Promise<{ summary: string; strengths: string[]; improvements: string[] }> {
+    const raw = await callAI(buildReportPrompt(topic, interviewContext, history));
+    return JSON.parse(raw) as {
+      summary: string;
+      strengths: string[];
+      improvements: string[];
+    };
+  }
+}

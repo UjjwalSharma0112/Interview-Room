@@ -1,0 +1,9 @@
+docker volume create mongo-data
+
+
+
+docker run -d ^
+  --name mongodb1 ^
+  -p 27017:27017 ^
+  -v mongo-data:/data/db ^
+  mongo
