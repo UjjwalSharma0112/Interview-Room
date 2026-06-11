@@ -22,7 +22,10 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -49,7 +52,9 @@ export default function LoginPage() {
       // The effect above performs the redirect on success.
     } catch (err) {
       setFormError(
-        err instanceof AuthError ? err.message : "Something went wrong. Try again.",
+        err instanceof AuthError
+          ? err.message
+          : "Something went wrong. Try again.",
       );
       setSubmitting(false);
     }
@@ -74,7 +79,10 @@ export default function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link href="/signup" className="text-accent underline-offset-4 hover:underline">
+          <Link
+            href="/signup"
+            className="text-accent underline-offset-4 hover:underline"
+          >
             Create an account
           </Link>
         </>
@@ -114,7 +122,10 @@ export default function LoginPage() {
         </div>
 
         {formError && (
-          <p role="alert" className="rounded-card border border-warn/40 px-3.5 py-2.5 text-sm text-warn">
+          <p
+            role="alert"
+            className="rounded-card border border-warn/40 px-3.5 py-2.5 text-sm text-warn"
+          >
             {formError}
           </p>
         )}
@@ -129,8 +140,8 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <Divider />
-      <GoogleButton onClick={onGoogle} loading={googleLoading} disabled={submitting} />
+      {/* <Divider /> */}
+      {/* <GoogleButton onClick={onGoogle} loading={googleLoading} disabled={submitting} /> */}
     </AuthShell>
   );
 }
@@ -139,7 +150,9 @@ function Divider() {
   return (
     <div className="my-5 flex items-center gap-3" aria-hidden>
       <span className="h-px flex-1 bg-line" />
-      <span className="font-mono text-[11px] uppercase tracking-wider text-faint">or</span>
+      <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
+        or
+      </span>
       <span className="h-px flex-1 bg-line" />
     </div>
   );

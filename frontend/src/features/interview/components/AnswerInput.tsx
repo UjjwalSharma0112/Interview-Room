@@ -182,7 +182,7 @@ export default function AnswerInput({ disabled, onSubmit }: AnswerInputProps) {
       {isRecording && (
         <div className="mt-3 border-t border-line/40 pt-2.5 px-1 flex items-start gap-1.5 text-[11px] text-faint font-body leading-normal">
           <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent animate-pulse" />
-          <span>Note: Transcriptions are processed via your browser's Web Speech API. Please review the text for any minor errors before submitting.</span>
+          <span>Note: Transcriptions are processed via your browser&apos;s Web Speech API. Please review the text for any minor errors before submitting.</span>
         </div>
       )}
     </div>

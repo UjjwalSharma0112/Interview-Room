@@ -2,7 +2,14 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ChevronDown, Check, Plus, Volume2, VolumeX } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Check,
+  Plus,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import type { SessionConfig, Difficulty } from "@/lib/types";
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
@@ -22,7 +29,11 @@ interface SetupPanelProps {
   onToggleTts: (enabled: boolean) => void;
 }
 
-export default function SetupPanel({ onStart, isTtsEnabled, onToggleTts }: SetupPanelProps) {
+export default function SetupPanel({
+  onStart,
+  isTtsEnabled,
+  onToggleTts,
+}: SetupPanelProps) {
   const [selectedPreset, setSelectedPreset] = useState(PRESET_TOPICS[1]);
   const [customTopic, setCustomTopic] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -184,7 +195,7 @@ export default function SetupPanel({ onStart, isTtsEnabled, onToggleTts }: Setup
         {/* Voice Setting */}
         <section className="space-y-4">
           <label className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-            Interviewer Voice (TTS)
+            Interviewer Voice
           </label>
           <div className="flex gap-2">
             <button

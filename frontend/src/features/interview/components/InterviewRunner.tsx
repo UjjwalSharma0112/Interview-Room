@@ -70,6 +70,13 @@ export default function InterviewRunner() {
     }
     return true;
   });
+
+  const handleToggleTts = (enabled: boolean) => {
+    setIsTtsEnabled(enabled);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("interview_room.tts_enabled", String(enabled));
+    }
+  };
   
   const audioContextRef = useRef<AudioContext | null>(null);
   const nextStartTimeRef = useRef<number>(0);
@@ -87,22 +94,13 @@ export default function InterviewRunner() {
       source.onended = null;
       try {
         source.stop();
-      } catch (e) {
+      } catch {
         // ignore
       }
     });
     activeSourcesRef.current = [];
     setIsPlayingAudio(false);
   }
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("interview_room.tts_enabled", String(isTtsEnabled));
-    }
-    if (!isTtsEnabled) {
-      stopAudio();
-    }
-  }, [isTtsEnabled]);
 
   function playBufferChunk(floatSamples: Float32Array, ctx: AudioContext) {
     const audioBuffer = ctx.createBuffer(1, floatSamples.length, 24000);
@@ -144,7 +142,8 @@ export default function InterviewRunner() {
 
     try {
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioContextRef.current = new AudioContextClass();
       }
       const ctx = audioContextRef.current;
       if (ctx.state === "suspended") {
@@ -420,7 +419,7 @@ export default function InterviewRunner() {
         <SetupPanel 
           onStart={handleStart} 
           isTtsEnabled={isTtsEnabled}
-          onToggleTts={setIsTtsEnabled}
+          onToggleTts={handleToggleTts}
         />
       </div>
     );
@@ -445,8 +444,6 @@ export default function InterviewRunner() {
       <InterviewProgress
         current={currentQuestion?.questionNumber ?? 0}
         planned={totalQuestions}
-        isTtsEnabled={isTtsEnabled}
-        onToggleTts={() => setIsTtsEnabled((prev) => !prev)}
         onEnd={() => {
           stopAudio();
           if (typeof window !== "undefined") {

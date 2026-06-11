@@ -3,22 +3,17 @@
 // InterviewProgress — a quiet header for the runner: which exchange we're on and
 // a slim progress bar toward the planned length. Informative, never nagging.
 import { motion } from "framer-motion";
-import { Volume2, VolumeX } from "lucide-react";
 
 interface InterviewProgressProps {
   current: number; // 1-based index of the current question
   planned: number; // approximate planned number of questions
   onEnd: () => void;
-  isTtsEnabled: boolean;
-  onToggleTts: () => void;
 }
 
 export default function InterviewProgress({
   current,
   planned,
   onEnd,
-  isTtsEnabled,
-  onToggleTts,
 }: InterviewProgressProps) {
   const ratio = Math.max(0, Math.min(1, current / planned));
 
@@ -44,28 +39,7 @@ export default function InterviewProgress({
         />
       </div>
 
-      <button
-        type="button"
-        onClick={onToggleTts}
-        className={`flex items-center gap-1 px-2.5 py-1 rounded-pill border transition-all font-mono text-[11px] uppercase tracking-wider ${
-          isTtsEnabled 
-            ? "border-accent/30 bg-accent-soft/20 text-accent hover:bg-accent-soft/40 hover:border-accent" 
-            : "border-line text-faint hover:text-muted hover:border-fg/30 hover:bg-surface/50"
-        }`}
-        title={isTtsEnabled ? "Mute interviewer voice" : "Unmute interviewer voice"}
-      >
-        {isTtsEnabled ? (
-          <>
-            <Volume2 className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Voice ON</span>
-          </>
-        ) : (
-          <>
-            <VolumeX className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Voice OFF</span>
-          </>
-        )}
-      </button>
+
 
       <button
         type="button"
