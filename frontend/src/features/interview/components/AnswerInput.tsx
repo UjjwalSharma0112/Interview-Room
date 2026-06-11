@@ -51,6 +51,7 @@ export default function AnswerInput({ disabled, onSubmit }: AnswerInputProps) {
   const [value, setValue] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const valueBeforeRecordingRef = useRef("");
   
   const canSend = value.trim().length > 0 && !disabled;
 
@@ -62,11 +63,14 @@ export default function AnswerInput({ disabled, onSubmit }: AnswerInputProps) {
       recognition.interimResults = true;
 
       recognition.onresult = (event: SpeechRecognitionEvent) => {
-        let transcript = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
+        let sessionTranscript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          sessionTranscript += event.results[i][0].transcript;
         }
-        setValue(transcript);
+        
+        const base = valueBeforeRecordingRef.current;
+        const space = base && !base.endsWith(" ") && !sessionTranscript.startsWith(" ") ? " " : "";
+        setValue(base + space + sessionTranscript);
       };
 
       recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
@@ -97,6 +101,7 @@ export default function AnswerInput({ disabled, onSubmit }: AnswerInputProps) {
     if (isRecording) {
       recognitionRef.current.stop();
     } else {
+      valueBeforeRecordingRef.current = value;
       setIsRecording(true);
       recognitionRef.current.start();
     }
@@ -174,6 +179,12 @@ export default function AnswerInput({ disabled, onSubmit }: AnswerInputProps) {
           </button>
         </div>
       </div>
+      {isRecording && (
+        <div className="mt-3 border-t border-line/40 pt-2.5 px-1 flex items-start gap-1.5 text-[11px] text-faint font-body leading-normal">
+          <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent animate-pulse" />
+          <span>Note: Transcriptions are processed via your browser's Web Speech API. Please review the text for any minor errors before submitting.</span>
+        </div>
+      )}
     </div>
   );
 }

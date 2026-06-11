@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ChevronDown, Check, Plus } from "lucide-react";
+import { ArrowRight, ChevronDown, Check, Plus, Volume2, VolumeX } from "lucide-react";
 import type { SessionConfig, Difficulty } from "@/lib/types";
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
@@ -18,9 +18,11 @@ const PRESET_TOPICS = [
 
 interface SetupPanelProps {
   onStart: (config: SessionConfig) => void;
+  isTtsEnabled: boolean;
+  onToggleTts: (enabled: boolean) => void;
 }
 
-export default function SetupPanel({ onStart }: SetupPanelProps) {
+export default function SetupPanel({ onStart, isTtsEnabled, onToggleTts }: SetupPanelProps) {
   const [selectedPreset, setSelectedPreset] = useState(PRESET_TOPICS[1]);
   const [customTopic, setCustomTopic] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -178,6 +180,39 @@ export default function SetupPanel({ onStart }: SetupPanelProps) {
             })}
           </div>
         </fieldset>
+
+        {/* Voice Setting */}
+        <section className="space-y-4">
+          <label className="block font-mono text-[11px] uppercase tracking-wider text-muted">
+            Interviewer Voice (TTS)
+          </label>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => onToggleTts(true)}
+              className={`flex items-center gap-1.5 rounded-pill border px-5 py-2 text-sm transition-all ${
+                isTtsEnabled
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-line text-muted hover:border-fg hover:text-fg"
+              }`}
+            >
+              <Volume2 className="h-4 w-4" />
+              Voice Enabled
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleTts(false)}
+              className={`flex items-center gap-1.5 rounded-pill border px-5 py-2 text-sm transition-all ${
+                !isTtsEnabled
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-line text-muted hover:border-fg hover:text-fg"
+              }`}
+            >
+              <VolumeX className="h-4 w-4" />
+              Voice Disabled
+            </button>
+          </div>
+        </section>
 
         {/* Context */}
         <div className="space-y-4">

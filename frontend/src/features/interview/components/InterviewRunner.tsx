@@ -62,6 +62,14 @@ export default function InterviewRunner() {
     }
     return false;
   });
+
+  const [isTtsEnabled, setIsTtsEnabled] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("interview_room.tts_enabled");
+      return saved !== "false";
+    }
+    return true;
+  });
   
   const audioContextRef = useRef<AudioContext | null>(null);
   const nextStartTimeRef = useRef<number>(0);
@@ -86,6 +94,15 @@ export default function InterviewRunner() {
     activeSourcesRef.current = [];
     setIsPlayingAudio(false);
   }
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("interview_room.tts_enabled", String(isTtsEnabled));
+    }
+    if (!isTtsEnabled) {
+      stopAudio();
+    }
+  }, [isTtsEnabled]);
 
   function playBufferChunk(floatSamples: Float32Array, ctx: AudioContext) {
     const audioBuffer = ctx.createBuffer(1, floatSamples.length, 24000);
@@ -114,6 +131,13 @@ export default function InterviewRunner() {
   ) {
     stopAudio();
     if (typeof window === "undefined") return;
+
+    if (!isTtsEnabled) {
+      setCurrentQuestion(questionMetadata);
+      setIsThinking(false);
+      setIsStarting(false);
+      return;
+    }
 
     isStreamingRef.current = true;
     let isFirstChunk = true;
@@ -393,7 +417,11 @@ export default function InterviewRunner() {
   if (phase === "INTRO") {
     return (
       <div className="flex min-h-[70vh] items-center justify-center">
-        <SetupPanel onStart={handleStart} />
+        <SetupPanel 
+          onStart={handleStart} 
+          isTtsEnabled={isTtsEnabled}
+          onToggleTts={setIsTtsEnabled}
+        />
       </div>
     );
   }
@@ -417,6 +445,8 @@ export default function InterviewRunner() {
       <InterviewProgress
         current={currentQuestion?.questionNumber ?? 0}
         planned={totalQuestions}
+        isTtsEnabled={isTtsEnabled}
+        onToggleTts={() => setIsTtsEnabled((prev) => !prev)}
         onEnd={() => {
           stopAudio();
           if (typeof window !== "undefined") {
