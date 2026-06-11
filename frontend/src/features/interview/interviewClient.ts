@@ -1,7 +1,14 @@
 import { getAuthClient } from "../auth/authClient";
-import type { StartResponse, AnswerResponse, FeedbackResponse, SessionConfig, InterviewHistoryItem, SessionState } from "@/lib/types";
+import type {
+  StartResponse,
+  AnswerResponse,
+  FeedbackResponse,
+  SessionConfig,
+  InterviewHistoryItem,
+  SessionState,
+} from "@/lib/types";
 
-const API_BASE = "http://localhost:8080/api";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL!;
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getAuthClient().getToken();
@@ -14,7 +21,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     },
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.message || data.error || "API request failed");
+  if (!res.ok)
+    throw new Error(data.message || data.error || "API request failed");
   return data;
 }
 
@@ -34,7 +42,9 @@ export const interviewClient = {
   },
 
   async getFeedback(sessionId: string): Promise<FeedbackResponse> {
-    return request<FeedbackResponse>(`/interview/feedback?sessionId=${sessionId}`);
+    return request<FeedbackResponse>(
+      `/interview/feedback?sessionId=${sessionId}`,
+    );
   },
 
   async getSession(sessionId: string): Promise<SessionState> {
@@ -57,7 +67,9 @@ export const interviewClient = {
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new Error(data.message || data.error || "Failed to fetch speech stream");
+      throw new Error(
+        data.message || data.error || "Failed to fetch speech stream",
+      );
     }
     if (!res.body) {
       throw new Error("No response body received from speech stream endpoint");
