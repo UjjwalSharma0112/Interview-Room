@@ -76,4 +76,27 @@ export const interviewClient = {
     }
     return res.body;
   },
+
+  async transcribe(audioBlob: Blob): Promise<{ text: string }> {
+    const token = getAuthClient().getToken();
+    const res = await fetch(`${API_BASE}/interview/transcribe`, {
+      method: "POST",
+      headers: {
+        "Content-Type": audioBlob.type || "audio/webm",
+        Authorization: `Bearer ${token}`,
+      },
+      body: audioBlob,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || data.error || "Failed to transcribe audio");
+    }
+    return data;
+  },
+
+  async getStreamingToken(): Promise<{ token: string }> {
+    return request<{ token: string }>("/interview/token");
+  },
 };
+
+
