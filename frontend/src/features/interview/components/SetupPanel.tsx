@@ -9,8 +9,95 @@ import {
   Plus,
   Volume2,
   VolumeX,
+  Upload,
+  FileText,
+  X,
+  Loader2,
 } from "lucide-react";
 import type { SessionConfig, Difficulty } from "@/lib/types";
+
+// Helper to dynamically load PDF.js from CDN
+const loadPdfJS = (): Promise<any> => {
+  return new Promise((resolve, reject) => {
+    if (typeof window === "undefined") {
+      reject(new Error("Browser environment required."));
+      return;
+    }
+    if ((window as any).pdfjsLib) {
+      resolve((window as any).pdfjsLib);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js";
+    script.onload = () => {
+      (window as any).pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
+      resolve((window as any).pdfjsLib);
+    };
+    script.onerror = () => reject(new Error("Failed to load PDF parser helper."));
+    document.head.appendChild(script);
+  });
+};
+
+// Helper to dynamically load Mammoth.js from CDN
+const loadMammoth = (): Promise<any> => {
+  return new Promise((resolve, reject) => {
+    if (typeof window === "undefined") {
+      reject(new Error("Browser environment required."));
+      return;
+    }
+    if ((window as any).mammoth) {
+      resolve((window as any).mammoth);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";
+    script.onload = () => resolve((window as any).mammoth);
+    script.onerror = () => reject(new Error("Failed to load DOCX parser helper."));
+    document.head.appendChild(script);
+  });
+};
+
+const extractTextFromPdf = async (arrayBuffer: ArrayBuffer): Promise<string> => {
+  const pdfjsLib = await loadPdfJS();
+  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+  const pdf = await loadingTask.promise;
+  let fullText = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const textContent = await page.getTextContent();
+    const pageText = textContent.items.map((item: any) => item.str).join(" ");
+    fullText += pageText + "\n";
+  }
+  return fullText;
+};
+
+const extractTextFromDocx = async (arrayBuffer: ArrayBuffer): Promise<string> => {
+  const mammoth = await loadMammoth();
+  const result = await mammoth.extractRawText({ arrayBuffer });
+  return result.value;
+};
+
+const parseFile = async (file: File): Promise<string> => {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  if (extension === "txt") {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        resolve(e.target?.result as string);
+      };
+      reader.onerror = () => reject(new Error("Failed to read text file."));
+      reader.readAsText(file);
+    });
+  } else if (extension === "pdf") {
+    const arrayBuffer = await file.arrayBuffer();
+    return await extractTextFromPdf(arrayBuffer);
+  } else if (extension === "docx") {
+    const arrayBuffer = await file.arrayBuffer();
+    return await extractTextFromDocx(arrayBuffer);
+  } else {
+    throw new Error("Unsupported file format. Please upload PDF, DOCX, or TXT.");
+  }
+};
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
@@ -38,11 +125,81 @@ export default function SetupPanel({
   const [customTopic, setCustomTopic] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [context, setContext] = useState("");
+  const [additionalContext, setAdditionalContext] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+
+  const [fileName, setFileName] = useState("");
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const isCustom = selectedPreset === "custom";
   const activeTopic = isCustom ? customTopic : selectedPreset;
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragActive(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragActive(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragActive(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      await processFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      await processFile(e.target.files[0]);
+    }
+  };
+
+  const processFile = async (file: File) => {
+    setErrorMsg("");
+    setIsExtracting(true);
+    try {
+      const text = await parseFile(file);
+      if (!text || text.trim().length === 0) {
+        throw new Error("Could not extract any readable text from this file.");
+      }
+      setContext(text);
+      setFileName(file.name);
+      
+      // Auto-add prompt to additional context if not already present
+      setAdditionalContext((prev) => {
+        const trimmed = prev.trim();
+        const promptText = "Ask questions based on my resume";
+        if (trimmed.includes(promptText)) return prev;
+        if (!trimmed) return promptText;
+        if (trimmed.endsWith(".") || trimmed.endsWith("!")) {
+          return `${trimmed} ${promptText}`;
+        }
+        return `${trimmed}. ${promptText}`;
+      });
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg(err.message || "Failed to parse file.");
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setContext("");
+    setFileName("");
+    setErrorMsg("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -225,32 +382,148 @@ export default function SetupPanel({
           </div>
         </section>
 
-        {/* Context */}
+        {/* Resume Upload (Replaces Context Input) */}
         <div className="space-y-4">
           <label className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-            Additional Information{" "}
+            Upload Resume{" "}
+            <span className="text-faint">· optional</span>
+          </label>
+          
+          {isExtracting ? (
+            <div className="flex flex-col items-center justify-center rounded-card border border-line bg-surface/40 px-6 py-8 text-center">
+              <Loader2 className="h-8 w-8 text-accent animate-spin" />
+              <p className="mt-3 text-sm font-medium text-fg">Extracting text from resume...</p>
+              <p className="text-xs text-faint">This will only take a moment</p>
+            </div>
+          ) : fileName ? (
+            <div className="flex items-center justify-between rounded-card border border-accent bg-accent-soft/10 px-4 py-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-fg truncate">
+                    {fileName}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {(context.length / 1024).toFixed(1)} KB extracted
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleRemoveFile}
+                className="rounded-full p-1.5 text-faint hover:bg-surface hover:text-warn transition-all cursor-pointer"
+                aria-label="Remove resume"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <div
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`relative flex flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-8 text-center transition-all ${
+                isDragActive
+                  ? "border-accent bg-accent-soft/30"
+                  : "border-line bg-surface/40 hover:border-fg/30"
+              }`}
+            >
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                accept=".pdf,.docx,.txt"
+                className="hidden"
+                id="resume-upload-input"
+              />
+              <label
+                htmlFor="resume-upload-input"
+                className="flex cursor-pointer flex-col items-center gap-3 text-muted hover:text-fg transition-colors w-full"
+              >
+                <Upload className="h-8 w-8 text-faint" />
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">
+                    <span className="text-accent hover:underline">Click to upload</span> or drag and drop
+                  </p>
+                  <p className="text-xs text-faint">
+                    PDF, DOCX, or TXT (up to 10MB)
+                  </p>
+                </div>
+              </label>
+            </div>
+          )}
+
+          {errorMsg && (
+            <p className="mt-2 text-xs text-warn flex items-center gap-1.5" role="alert">
+              <span className="h-1.5 w-1.5 rounded-full bg-warn" />
+              <span>{errorMsg}</span>
+            </p>
+          )}
+        </div>
+
+        {/* Additional Context & Prompt Suggestions */}
+        <div className="space-y-4">
+          <label className="block font-mono text-[11px] uppercase tracking-wider text-muted">
+            Additional Context / Prompt{" "}
             <span className="text-faint">· optional</span>
           </label>
           <textarea
-            value={context}
-            onChange={(e) => setContext(e.target.value)}
+            value={additionalContext}
+            onChange={(e) => setAdditionalContext(e.target.value)}
             rows={3}
-            className="w-full resize-none rounded-card border border-line bg-surface/60 px-4 py-3.5 text-sm outline-none focus:border-accent"
-            placeholder="Tell us about the role or specific areas to focus on..."
+            className="w-full resize-none rounded-card border border-line bg-surface/60 px-4 py-3.5 text-sm outline-none focus:border-accent placeholder:text-faint transition-all"
+            placeholder="Tell us about the role, or specify instructions (e.g. Ask questions based on my resume)..."
           />
+          <div className="flex flex-wrap gap-2 pt-1">
+            <span className="text-xs text-faint self-center mr-1">Suggestions:</span>
+            {[
+              "Ask questions based on my resume",
+              "Focus on my projects and experience",
+              "Deep-dive into technical trade-offs",
+            ].map((promptText) => (
+              <button
+                key={promptText}
+                type="button"
+                onClick={() => {
+                  setAdditionalContext((prev) => {
+                    const trimmed = prev.trim();
+                    if (!trimmed) return promptText;
+                    if (trimmed.endsWith(".") || trimmed.endsWith("!")) {
+                      return `${trimmed} ${promptText}`;
+                    }
+                    return `${trimmed}. ${promptText}`;
+                  });
+                }}
+                className="rounded-pill border border-line bg-surface/40 px-3 py-1 text-xs text-muted hover:border-accent hover:text-accent hover:bg-accent-soft/20 transition-all cursor-pointer"
+              >
+                {promptText}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       <button
         type="button"
         disabled={isCustom && !customTopic.trim()}
-        onClick={() =>
+        onClick={() => {
+          const parts = [];
+          if (context.trim()) {
+            parts.push(`[Candidate's Resume Text]:\n${context.trim()}`);
+          }
+          if (additionalContext.trim()) {
+            parts.push(`[Candidate's Additional Context/Instructions]:\n${additionalContext.trim()}`);
+          }
+          const combinedContext = parts.join("\n\n");
+
           onStart({
             topic: activeTopic,
             difficulty,
-            interviewContext: context || "Standard interview",
-          })
-        }
+            interviewContext: combinedContext || "Standard interview",
+          });
+        }}
         className="mt-12 flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 font-medium text-accent-contrast transition-all hover:-translate-y-0.5 hover:opacity-95 disabled:translate-y-0 disabled:opacity-40 disabled:cursor-not-allowed"
       >
         Begin Interview
